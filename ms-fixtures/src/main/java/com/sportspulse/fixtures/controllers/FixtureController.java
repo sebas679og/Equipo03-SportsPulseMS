@@ -10,18 +10,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
 class FixtureController {
 
-    private final FixtureService fixtureService;
+  private final FixtureService fixtureService;
 
-    @GetMapping(ApiPaths.Fixtures.FIXTURES)
-    public ResponseEntity<FixturesResponse> getFixtures(@ModelAttribute @Valid FixturesQueryParamsRequest queryParams){
-        return ResponseEntity.status(HttpStatus.OK).body(fixtureService.getFixtures(queryParams));
-    }
+  @GetMapping(ApiPaths.Fixtures.FIXTURES)
+  public ResponseEntity<FixturesResponse> getFixtures(
+      @ModelAttribute @Valid FixturesQueryParamsRequest queryParams) {
+    return ResponseEntity.status(HttpStatus.OK).body(fixtureService.getFixtures(queryParams));
+  }
 }

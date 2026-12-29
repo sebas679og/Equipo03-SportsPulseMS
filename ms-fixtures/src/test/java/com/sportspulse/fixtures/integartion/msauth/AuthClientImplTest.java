@@ -1,5 +1,8 @@
 package com.sportspulse.fixtures.integartion.msauth;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sportspulse.fixtures.config.constants.ApiPaths;
 import com.sportspulse.fixtures.exceptions.CustomBadGatewayException;
@@ -7,6 +10,7 @@ import com.sportspulse.fixtures.exceptions.CustomServiceUnavailableException;
 import com.sportspulse.fixtures.exceptions.CustomUnauthorizedException;
 import com.sportspulse.fixtures.integration.msauth.AuthClientImpl;
 import com.sportspulse.fixtures.integration.msauth.dto.UserResponse;
+import java.util.UUID;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -18,11 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("AuthClientImpl Unit Tests")
 class AuthClientImplTest {

@@ -11,36 +11,42 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+/** Implementation of the TeamsClient interface for communicating with the Microsoft Teams API. */
 @Slf4j
 @Component
 public class TeamsClientImpl implements TeamsClient {
 
-    private final WebClient teamsWebClient;
+  private final WebClient teamsWebClient;
 
-    public TeamsClientImpl(@Qualifier("msTeamsWebClient") WebClient teamsWebClient) {
-        this.teamsWebClient = teamsWebClient;
-    }
+  public TeamsClientImpl(@Qualifier("msTeamsWebClient") WebClient teamsWebClient) {
+    this.teamsWebClient = teamsWebClient;
+  }
 
-    @Override
-    public TeamResponse getTeamById(Long teamId) {
-        try {
-            TeamResponse response = teamsWebClient.get()
-                    .uri(ApiPaths.MsTeams.TEAM_BY_ID, teamId)
-                    .retrieve()
-                    .bodyToMono(TeamResponse.class)
-                    .block();
-            if (response == null) {
-                throw new CustomServiceUnavailableException(
-                        "Teams service returned an empty response");
-            }
-            return response;
-        } catch (WebClientResponseException exception) {
-            log.error("Teams service returned HTTP {} for team {}", exception.getStatusCode(), teamId);
-            throw new CustomBadGatewayException("Unable to retrieve team information from Teams service");
-        } catch (WebClientRequestException exception) {
-            log.error("Teams service is unreachable for team {}", teamId, exception);
-            throw new CustomBadGatewayException("Teams service is unreachable");
-        }
+  /** {@inheritDoc} */
+  @Override
+  public TeamResponse getTeamById(Long teamId) {
+    try {
+      TeamResponse response =
+          teamsWebClient
+              .get()
+              .uri(ApiPaths.MsTeams.TEAM_BY_ID, teamId)
+              .retrieve()
+              .bodyToMono(TeamResponse.class)
+              .block();
+      if (response == null) {
+        throw new CustomServiceUnavailableException("Teams service returned an empty response");
+      }
+      return response;
+    } catch (WebClientResponseException exception) {
+      if (log.isErrorEnabled()) {
+        log.error("Teams service returned HTTP {} for team {}", exception.getStatusCode(), teamId);
+      }
+      throw new CustomBadGatewayException("Unable to retrieve team information from Teams service");
+    } catch (WebClientRequestException exception) {
+      if (log.isErrorEnabled()) {
+        log.error("Teams service is unreachable for team {}", teamId, exception);
+      }
+      throw new CustomBadGatewayException("Teams service is unreachable");
     }
+  }
 }
-

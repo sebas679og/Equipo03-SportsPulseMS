@@ -1,12 +1,12 @@
 package com.sportspulse.fixtures.dtos.responses.fixtures;
 
+import java.util.List;
 import lombok.Builder;
 import lombok.Value;
 
-import java.util.List;
-
+/** Response object for fixtures. */
 @Value
 @Builder
 public class FixturesResponse {
-    List<Fixture> data;
+  List<Fixture> data;
 }

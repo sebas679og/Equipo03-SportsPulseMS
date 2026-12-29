@@ -1,9 +1,19 @@
 package com.sportspulse.fixtures.exceptions;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.willThrow;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sportspulse.fixtures.dtos.responses.ErrorResponse;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,17 +26,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-
-import java.io.IOException;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.BDDMockito.willThrow;
 
 @ExtendWith(MockitoExtension.class)
 class JsonWriterTest {
@@ -87,8 +86,7 @@ class JsonWriterTest {
     jsonWriter.sendError(response, HttpStatus.NOT_FOUND, "Resource not found");
 
     then(objectMapper).should().writeValue(eq(outputStream), captor.capture());
-    assertThat(captor.getValue())
-        .hasFieldOrPropertyWithValue("name", HttpStatus.NOT_FOUND.name());
+    assertThat(captor.getValue()).hasFieldOrPropertyWithValue("name", HttpStatus.NOT_FOUND.name());
   }
 
   @Test

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Setter
 @Component
 @ConfigurationProperties(prefix = "sportspulse.fixtures.api.football")
-public class ApiFootballProperties implements WebClientTimeoutProperties{
+public class ApiFootballProperties implements WebClientTimeoutProperties {
   private String baseUrl;
   private String apiKey;
   private long connectTimeoutMs;
