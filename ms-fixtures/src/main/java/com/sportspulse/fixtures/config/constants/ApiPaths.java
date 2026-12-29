@@ -12,6 +12,11 @@ public final class ApiPaths {
         public static final String VALIDATE_TOKEN = "/api/auth/validate";
     }
 
+    /** MsTeams Defines endpoint paths for the internal teams service integration. */
+    public static final class MsTeams {
+        public static final String TEAM_BY_ID = "/api/teams/{teamId}";
+    }
+
     /** Fixtures Defines API endpoint paths related to standings services. */
     public static final class Fixtures {
         public static final String ACTUATOR_HEALTH = "/actuator/health";

@@ -37,6 +37,33 @@ public interface FixtureMapper {
                 .build();
     }
 
+    default Fixture withTeamLogos(Fixture fixture, String homeLogo, String awayLogo) {
+        if (fixture == null) {
+            return null;
+        }
+        return Fixture.builder()
+                .id(fixture.getId())
+                .date(fixture.getDate())
+                .status(fixture.getStatus())
+                .league(fixture.getLeague())
+                .venue(fixture.getVenue())
+                .homeTeam(withLogo(fixture.getHomeTeam(), homeLogo))
+                .awayTeam(withLogo(fixture.getAwayTeam(), awayLogo))
+                .build();
+    }
+
+    private Team withLogo(Team team, String logo) {
+        if (team == null) {
+            return null;
+        }
+        return Team.builder()
+                .id(team.getId())
+                .name(team.getName())
+                .logo(logo)
+                .goals(team.getGoals())
+                .build();
+    }
+
     @Mapping(target = "shortName", source = "shortName")
     @Mapping(target = "longName", source = "longName")
     Status toStatus(ApiStatus status);

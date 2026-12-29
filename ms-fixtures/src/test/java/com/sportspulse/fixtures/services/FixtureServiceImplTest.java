@@ -8,6 +8,7 @@ import com.sportspulse.fixtures.dtos.requests.FixturesQueryParamsRequest;
 import com.sportspulse.fixtures.dtos.responses.fixtures.Fixture;
 import com.sportspulse.fixtures.dtos.responses.fixtures.FixturesResponse;
 import com.sportspulse.fixtures.dtos.responses.fixtures.Status;
+import com.sportspulse.fixtures.dtos.responses.fixtures.Team;
 import com.sportspulse.fixtures.exceptions.CustomBadGatewayException;
 import com.sportspulse.fixtures.exceptions.CustomBadRequestException;
 import com.sportspulse.fixtures.exceptions.CustomNotFoundException;
@@ -15,6 +16,8 @@ import com.sportspulse.fixtures.exceptions.CustomTooManyRequestsException;
 import com.sportspulse.fixtures.integration.football.FootballClient;
 import com.sportspulse.fixtures.integration.football.dto.ApiFixtureData;
 import com.sportspulse.fixtures.integration.football.dto.ApiFixtureResponse;
+import com.sportspulse.fixtures.integration.msteams.TeamsClient;
+import com.sportspulse.fixtures.integration.msteams.dto.TeamResponse;
 import com.sportspulse.fixtures.utils.mappers.FixtureMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -48,6 +51,8 @@ class FixtureServiceImplTest {
                     .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     @Mock private FootballClient footballClient;
+
+    @Mock private TeamsClient teamsClient;
 
     @Mock private FixtureMapper fixtureMapper;
 
@@ -92,6 +97,34 @@ class FixtureServiceImplTest {
     @Nested
     @DisplayName("getFixtures - happy path")
     class HappyPath {
+
+        @Test
+        @DisplayName("enriches fixture teams with ms-teams logos and looks up duplicate IDs once")
+        void enrichesTeamLogosAndDeduplicatesLookups() {
+            Team home = Team.builder().id(10L).name("Home").logo("old-home").goals(1).build();
+            Team away = Team.builder().id(20L).name("Away").logo("old-away").goals(0).build();
+            Fixture first = Fixture.builder().id(1L).homeTeam(home).awayTeam(away).build();
+            Fixture second = Fixture.builder().id(2L).homeTeam(home).awayTeam(away).build();
+            Fixture enrichedFirst = Fixture.builder().id(1L).homeTeam(home).awayTeam(away).build();
+            Fixture enrichedSecond = Fixture.builder().id(2L).homeTeam(home).awayTeam(away).build();
+            ApiFixtureResponse apiResponse = responseWithFixtures(
+                    objectMapper.createArrayNode(), List.of(apiFixtureData, apiFixtureData));
+
+            when(footballClient.getFixtures(any(), any(), any(), any(), any())).thenReturn(apiResponse);
+            when(fixtureMapper.toFixture(apiFixtureData)).thenReturn(first, second);
+            when(teamsClient.getTeamById(10L)).thenReturn(new TeamResponse(10, "Home", "home-logo"));
+            when(teamsClient.getTeamById(20L)).thenReturn(new TeamResponse(20, "Away", "away-logo"));
+            when(fixtureMapper.withTeamLogos(first, "home-logo", "away-logo"))
+                    .thenReturn(enrichedFirst);
+            when(fixtureMapper.withTeamLogos(second, "home-logo", "away-logo"))
+                    .thenReturn(enrichedSecond);
+
+            FixturesResponse result = fixtureService.getFixtures(queryParams);
+
+            assertThat(result.getData()).containsExactly(enrichedFirst, enrichedSecond);
+            verify(teamsClient).getTeamById(10L);
+            verify(teamsClient).getTeamById(20L);
+        }
 
         @Test
         @DisplayName("returns mapped fixtures when API responds with data and no errors")

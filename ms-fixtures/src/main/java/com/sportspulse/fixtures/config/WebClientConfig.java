@@ -3,6 +3,7 @@ package com.sportspulse.fixtures.config;
 import com.sportspulse.fixtures.config.constants.InternalHeaders;
 import com.sportspulse.fixtures.config.properties.ApiFootballProperties;
 import com.sportspulse.fixtures.config.properties.AuthProperties;
+import com.sportspulse.fixtures.config.properties.TeamsProperties;
 import com.sportspulse.fixtures.config.properties.WebClientTimeoutProperties;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
@@ -68,6 +69,22 @@ public class WebClientConfig {
                             ClientRequest newRequest =
                                     ClientRequest.from(request)
                                             .header(InternalHeaders.MsAuth.MS_AUTH_KEY, msAuthProperties.getApiKey())
+                                            .build();
+                            return next.exchange(newRequest);
+                        })
+                .build();
+    }
+
+    @Bean("msTeamsWebClient")
+    public WebClient msTeamsWebClient(TeamsProperties teamsProperties) {
+        return baseBuilder(teamsProperties)
+                .filter(
+                        (request, next) -> {
+                            ClientRequest newRequest =
+                                    ClientRequest.from(request)
+                                            .header(
+                                                    InternalHeaders.MsTeams.INTERNAL_API_KEY,
+                                                    teamsProperties.getApiKey())
                                             .build();
                             return next.exchange(newRequest);
                         })

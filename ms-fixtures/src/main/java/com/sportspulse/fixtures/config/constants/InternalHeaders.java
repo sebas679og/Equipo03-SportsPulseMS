@@ -18,4 +18,9 @@ public final class InternalHeaders {
         public static final String MS_AUTH_KEY = "X-Internal-API-Key";
         public static final String TYPE_TOKEN = "Bearer";
     }
+
+    /** MsTeams Contains headers required for internal communication with ms-teams. */
+    public static final class MsTeams {
+        public static final String INTERNAL_API_KEY = "X-Internal-API-Key";
+    }
 }

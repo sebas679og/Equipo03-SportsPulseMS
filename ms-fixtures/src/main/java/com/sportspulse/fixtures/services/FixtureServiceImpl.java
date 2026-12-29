@@ -10,13 +10,19 @@ import com.sportspulse.fixtures.exceptions.CustomTooManyRequestsException;
 import com.sportspulse.fixtures.integration.football.FootballClient;
 import com.sportspulse.fixtures.integration.football.dto.ApiFixtureData;
 import com.sportspulse.fixtures.integration.football.dto.ApiFixtureResponse;
+import com.sportspulse.fixtures.integration.msteams.TeamsClient;
+import com.sportspulse.fixtures.dtos.responses.fixtures.Fixture;
 import com.sportspulse.fixtures.utils.mappers.FixtureMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -24,6 +30,7 @@ import java.util.List;
 public class FixtureServiceImpl implements FixtureService{
 
     private final FootballClient footballClient;
+    private final TeamsClient teamsClient;
     private final FixtureMapper fixtureMapper;
 
     @Override
@@ -57,11 +64,35 @@ public class FixtureServiceImpl implements FixtureService{
             throw new CustomNotFoundException("Fixture not found in Api-football");
         }
 
+        List<Fixture> mappedFixtures = fixtures.stream().map(fixtureMapper::toFixture).toList();
+        Set<Long> teamIds = mappedFixtures.stream()
+                .flatMap(fixture -> Stream.of(fixture.getHomeTeam(), fixture.getAwayTeam()))
+                .filter(team -> team != null && team.getId() != null)
+                .map(team -> team.getId())
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+        Map<Long, String> teamLogos = teamIds.stream()
+                .map(teamsClient::getTeamById)
+                .collect(java.util.stream.Collectors.toMap(
+                        team -> (long) team.id(),
+                        team -> team.logo()));
+
         return FixturesResponse.builder()
-                .data(fixtures.stream()
-                        .map(fixtureMapper::toFixture)
+                .data(mappedFixtures.stream()
+                        .map(fixture -> enrichTeamLogos(fixture, teamLogos))
                         .toList())
                 .build();
+    }
+
+    private Fixture enrichTeamLogos(Fixture fixture, Map<Long, String> teamLogos) {
+        boolean hasTeamId = Stream.of(fixture.getHomeTeam(), fixture.getAwayTeam())
+                .anyMatch(team -> team != null && team.getId() != null);
+        if (!hasTeamId) {
+            return fixture;
+        }
+        return fixtureMapper.withTeamLogos(
+                fixture,
+                fixture.getHomeTeam() == null ? null : teamLogos.get(fixture.getHomeTeam().getId()),
+                fixture.getAwayTeam() == null ? null : teamLogos.get(fixture.getAwayTeam().getId()));
     }
 
     private void handleApiFootballErrors(ApiFixtureResponse api) {
