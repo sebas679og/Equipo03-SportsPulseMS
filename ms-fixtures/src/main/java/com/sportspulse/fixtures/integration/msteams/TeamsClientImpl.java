@@ -25,18 +25,15 @@ public class TeamsClientImpl implements TeamsClient {
   /** {@inheritDoc} */
   @Override
   public TeamResponse getTeamById(Long teamId) {
+    TeamResponse response;
     try {
-      TeamResponse response =
+      response =
           teamsWebClient
               .get()
               .uri(ApiPaths.MsTeams.TEAM_BY_ID, teamId)
               .retrieve()
               .bodyToMono(TeamResponse.class)
               .block();
-      if (response == null) {
-        throw new CustomServiceUnavailableException("Teams service returned an empty response");
-      }
-      return response;
     } catch (WebClientResponseException exception) {
       if (log.isErrorEnabled()) {
         log.error("Teams service returned HTTP {} for team {}", exception.getStatusCode(), teamId);
@@ -48,5 +45,10 @@ public class TeamsClientImpl implements TeamsClient {
       }
       throw new CustomBadGatewayException("Teams service is unreachable");
     }
+
+    if (response == null) {
+      throw new CustomServiceUnavailableException("Teams service returned an empty response");
+    }
+    return response;
   }
 }
